@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Minhas Dívidas</title>
+  <meta name="description" content="Anote o que você deve, para quem e quando vence.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dívidas">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================= ABA RESUMO ================= -->
+  <section id="tela-resumo" class="tela">
+    <header class="topo">
+      <div class="topo-linha">
+        <button id="mes-anterior" class="icone" aria-label="Mês anterior">‹</button>
+        <h1 id="mes-titulo">Mês</h1>
+        <button id="mes-proximo" class="icone" aria-label="Próximo mês">›</button>
+      </div>
+      <p class="rotulo">Falta pagar</p>
+      <p id="falta" class="total">R$ 0,00</p>
+      <div class="barra" role="progressbar" aria-label="Quanto já foi pago" aria-valuemin="0" aria-valuemax="100">
+        <div id="barra-pago" class="barra-pago"></div>
+      </div>
+      <p id="barra-texto" class="resumo"></p>
+      <p id="resumo-entradas" class="resumo resumo-entradas" hidden></p>
+    </header>
+
+    <div id="aviso-convite" class="aviso-convite" hidden>
+      <strong>Você recebeu um convite</strong>
+      <p>Entre com sua conta Google para ver e marcar as contas compartilhadas com você.</p>
+      <button class="primario" id="btn-aceitar-convite">Entrar com Google</button>
+    </div>
+
+    <div id="contadores" class="contadores"></div>
+    <main id="lista-resumo" class="lista" aria-live="polite"></main>
+  </section>
+
+  <!-- ================= ABA CARTEIRA ================= -->
+  <section id="tela-carteira" class="tela" hidden>
+    <header class="topo">
+      <div class="topo-linha">
+        <button id="cart-anterior" class="icone" aria-label="Mês anterior">‹</button>
+        <h1 id="cart-titulo">Mês</h1>
+        <button id="cart-proximo" class="icone" aria-label="Próximo mês">›</button>
+      </div>
+      <p id="sobra-rotulo" class="rotulo">Sobra no mês</p>
+      <p id="sobra" class="total">R$ 0,00</p>
+      <div class="barra" role="progressbar" aria-label="Quanto das entradas vai para as contas" aria-valuemin="0" aria-valuemax="100">
+        <div id="barra-gasto" class="barra-pago"></div>
+      </div>
+      <p id="gasto-texto" class="resumo"></p>
+    </header>
+
+    <div class="quadros">
+      <div class="quadro entrada">
+        <span>Entradas</span>
+        <strong id="q-entradas">R$ 0,00</strong>
+        <small id="q-recebido"></small>
+      </div>
+      <div class="quadro saida">
+        <span>Contas</span>
+        <strong id="q-contas">R$ 0,00</strong>
+        <small id="q-pago"></small>
+      </div>
+      <div class="quadro maos" id="quadro-maos">
+        <span>Em mãos agora</span>
+        <strong id="q-maos">R$ 0,00</strong>
+        <small>o que já entrou menos o que já foi pago neste mês</small>
+      </div>
+    </div>
+
+    <main id="lista-carteira" class="lista"></main>
+    <button id="btn-nova-entrada" class="fab" aria-label="Cadastrar entrada">+</button>
+  </section>
+
+  <!-- ================= ABA CONTAS ================= -->
+  <section id="tela-contas" class="tela" hidden>
+    <header class="topo topo-baixo">
+      <div class="topo-linha">
+        <h1>Contas cadastradas</h1>
+        <button id="btn-menu" class="icone" aria-label="Mais opções">⋯</button>
+      </div>
+      <p class="resumo">Cadastre aqui. Se o valor mudar, toque na conta para editar.</p>
+      <p id="contas-nuvem" class="resumo" hidden></p>
+    </header>
+    <main id="lista-contas" class="lista"></main>
+    <button id="btn-nova" class="fab" aria-label="Cadastrar conta">+</button>
+  </section>
+
+  <!-- ================= NAVEGAÇÃO ================= -->
+  <nav class="navegacao" aria-label="Telas">
+    <button class="nav-item ativo" data-tela="resumo"><span aria-hidden="true">◔</span>Resumo</button>
+    <button class="nav-item" data-tela="carteira"><span aria-hidden="true">$</span>Carteira</button>
+    <button class="nav-item" data-tela="contas"><span aria-hidden="true">☰</span>Contas</button>
+  </nav>
+
+  <!-- ================= FORMULÁRIO ================= -->
+  <dialog id="dlg-form" class="folha">
+    <form id="form" novalidate>
+      <h2 id="form-titulo">Nova conta</h2>
+
+      <label><span id="rot-descricao">O que é</span>
+        <input name="descricao" maxlength="60" placeholder="Ex.: Cartão Nubank, aluguel" autocomplete="off">
+      </label>
+
+      <label><span id="rot-credor">Para quem</span>
+        <input name="credor" maxlength="40" placeholder="Ex.: Banco, João" autocomplete="off">
+      </label>
+
+      <label>Valor (R$)
+        <input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      </label>
+
+      <fieldset class="segmento">
+        <legend>Com que frequência?</legend>
+        <label><input type="radio" name="tipo" value="mensal" checked><span>Todo mês</span></label>
+        <label><input type="radio" name="tipo" value="unica"><span>Uma vez só</span></label>
+      </fieldset>
+
+      <div id="campos-mensal">
+        <div class="duas">
+          <label><span id="rot-dia">Vence todo dia</span>
+            <input name="dia" type="number" inputmode="numeric" min="1" max="31" placeholder="10">
+          </label>
+          <label>Começa em
+            <input name="inicio" type="month">
+          </label>
+        </div>
+        <p class="dica" id="dica-inicio">Se começou antes deste mês, os meses que já passaram contam como pagos.</p>
+        <label><span id="rot-parcelas">Parcelas</span> <small id="dica-parcelas">(deixe vazio se não tem fim, ex.: luz, aluguel)</small>
+          <input name="parcelas" type="number" inputmode="numeric" min="1" max="360" placeholder="Ex.: 10">
+        </label>
+      </div>
+
+      <div id="campos-unica" hidden>
+        <label><span id="rot-vencimento">Vence em</span>
+          <input name="vencimento" type="date">
+        </label>
+      </div>
+
+      <p id="form-erro" class="erro" role="alert"></p>
+
+      <div class="acoes">
+        <button type="button" id="btn-excluir" class="perigo" hidden>Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" id="btn-cancelar" class="secundario">Cancelar</button>
+        <button type="submit" class="primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= MENU ================= -->
+  <dialog id="dlg-menu" class="folha">
+    <h2>Opções</h2>
+
+    <div class="bloco-nuvem">
+      <p id="nuvem-status" class="nuvem-status">Só neste celular</p>
+      <button class="primario largo" id="btn-compartilhar">Compartilhar com outra pessoa</button>
+      <button class="secundario largo" id="btn-entrar" hidden>Entrar com Google</button>
+      <button class="link" id="btn-sair" hidden>Sair da conta</button>
+    </div>
+
+    <button class="item-menu" id="btn-exportar">Salvar cópia de segurança</button>
+    <button class="item-menu" id="btn-importar">Restaurar cópia de segurança</button>
+    <input id="arquivo" type="file" accept="application/json,.json" hidden>
+    <p class="nota" id="nota-dados">Os dados ficam só neste aparelho. Faça uma cópia de vez em quando, e antes de trocar de celular.</p>
+    <div class="acoes"><span class="espaco"></span><button class="secundario" id="btn-fechar-menu">Fechar</button></div>
+  </dialog>
+
+  <!-- ================= CONVITE ================= -->
+  <dialog id="dlg-convite" class="folha">
+    <h2>Convite pronto</h2>
+    <p class="nota">Mande este link para a pessoa. Ela abre, entra com a conta Google dela e passa a ver e marcar as mesmas contas. O link vale por 7 dias.</p>
+    <input id="convite-link" readonly>
+    <div class="acoes">
+      <button class="secundario" id="btn-copiar">Copiar</button>
+      <a class="primario botao-link" id="btn-whatsapp" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+      <span class="espaco"></span>
+      <button class="secundario" id="btn-fechar-convite">Fechar</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toast-texto"></span>
+    <button id="toast-desfazer">Desfazer</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script type="module" src="nuvem.js"></script>
+</body>
+</html>
